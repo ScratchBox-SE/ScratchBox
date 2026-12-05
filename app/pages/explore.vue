@@ -12,19 +12,38 @@ type BoxSummary = {
   role?: string;
 };
 
-const { data: boxes, pending: boxesPending } = await useAsyncData(
-  "explore-boxes",
-  async () => {
-    if (route.query.type !== "boxes") return [];
-    if (route.query.mine === "1" && user.loggedIn) {
-      return await $fetch<BoxSummary[]>("/api/box/mine", {
-        headers: useRequestHeaders(["cookie"]),
-      });
-    }
-    return await $fetch<BoxSummary[]>("/api/box", {
-      query: { p: route.query.p || "1", ps: 12 },
+const page = () => Number(route.query.p || "1");
+const isBoxes = () => route.query.type === "boxes";
+const showMine = () => route.query.mine === "1" && user.loggedIn;
+
+const fetchBoxes = async (): Promise<Page<BoxSummary>> => {
+  if (showMine()) {
+    const items = await $fetch<BoxSummary[]>("/api/box/mine", {
+      headers: useRequestHeaders(["cookie"]),
     });
-  },
+    return { items, hasNext: false };
+  }
+  return await toPage($fetch.raw<BoxSummary[]>("/api/box", {
+    query: { p: page(), ps: 12 },
+  }));
+};
+
+const fetchProjects = () =>
+  toPage($fetch.raw<{ name: string; description: string; id: string }[]>(
+    "/api/projects",
+    {
+      query: {
+        sort: route.query.sort || "trending",
+        tags: route.query.tags,
+        p: page(),
+        ps: 12,
+      },
+    },
+  ));
+
+const { data: boxPage, pending: boxesPending } = await useAsyncData(
+  "explore-boxes",
+  async () => isBoxes() ? await fetchBoxes() : { items: [], hasNext: false },
   {
     watch: [
       () => route.query.type,
@@ -34,22 +53,9 @@ const { data: boxes, pending: boxesPending } = await useAsyncData(
   },
 );
 
-const { data: projects, pending } = await useAsyncData(
+const { data: projectPage, pending } = await useAsyncData(
   "explore-results",
-  () => {
-    if (route.query.type === "boxes") return Promise.resolve([]);
-    return $fetch<{ name: string; description: string; id: string }[]>(
-      "/api/projects",
-      {
-        query: {
-          sort: route.query.sort || "trending",
-          tags: route.query.tags,
-          p: route.query.p || "1",
-          ps: 12,
-        },
-      },
-    );
-  },
+  async () => isBoxes() ? { items: [], hasNext: false } : await fetchProjects(),
   {
     watch: [
       () => route.query.p,
@@ -58,6 +64,12 @@ const { data: projects, pending } = await useAsyncData(
       () => route.query.type,
     ],
   },
+);
+
+const boxes = computed(() => boxPage.value?.items);
+const projects = computed(() => projectPage.value?.items);
+const hasNext = computed(() =>
+  (isBoxes() ? boxPage.value : projectPage.value)?.hasNext ?? false
 );
 
 useHead({
@@ -73,5 +85,6 @@ useHead({
     :projects="projects"
     :boxes="boxes"
     :pending="route.query.type === 'boxes' ? boxesPending : pending"
+    :hasNext="hasNext"
   />
 </template>

@@ -125,7 +125,9 @@ const toggleTag = (tag: string) => {
       Back
     </NuxtLink>
     <p>{{ currentPage }}</p>
-    <NuxtLink :to="buildPageLink(currentPage + 1)"> Next </NuxtLink>
+    <NuxtLink v-if="props.hasNext" :to="buildPageLink(currentPage + 1)">
+      Next
+    </NuxtLink>
   </div>
 </template>
 <style>

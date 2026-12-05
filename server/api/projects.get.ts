@@ -44,30 +44,35 @@ export default defineEventHandler(async (event) => {
     })
       .from(schema.projects)
       .where(and(...conditions));
-    return rows
+    return paginate(event, rows
       .map((r) => ({ r, score: scores.get(r.id) ?? 0 }))
       .sort((a, b) =>
         b.score - a.score || b.r.createdAt.getTime() - a.r.createdAt.getTime()
       )
-      .slice(offset, offset + pageSize)
-      .map(({ r: { name, description, id } }) => ({ name, description, id }));
+      .slice(offset, offset + pageSize + 1)
+      .map(({ r: { name, description, id } }) => ({ name, description, id })),
+      pageSize);
   }
 
   if (query.sort === "likes") {
-    return await db.select(selection).from(schema.projects).leftJoin(
+    return paginate(event, await db.select(selection).from(schema.projects).leftJoin(
       schema.projectLikes,
       eq(schema.projects.id, schema.projectLikes.projectId),
     )
       .where(and(...conditions))
       .groupBy(schema.projects.id)
       .orderBy(desc(count(schema.projectLikes.projectId)))
-      .limit(pageSize)
-      .offset(offset);
+      .limit(pageSize + 1)
+      .offset(offset), pageSize);
   }
 
-  return await db.select(selection).from(schema.projects)
-    .where(and(...conditions))
-    .orderBy(desc(schema.projects.createdAt))
-    .limit(pageSize)
-    .offset(offset);
+  return paginate(
+    event,
+    await db.select(selection).from(schema.projects)
+      .where(and(...conditions))
+      .orderBy(desc(schema.projects.createdAt))
+      .limit(pageSize + 1)
+      .offset(offset),
+    pageSize,
+  );
 });

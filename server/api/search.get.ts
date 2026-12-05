@@ -38,12 +38,14 @@ export default defineEventHandler(async (event) => {
     Boolean,
   );
 
-  return db
-    .all(
+  const rows = db
+    .all<{ id: string; name: string; description: string }>(
       sql`SELECT p.id, p.name, p.description FROM ${schema.projects} AS p JOIN projects_fts AS pf ON p.id = pf.id WHERE pf.projects_fts MATCH ${matchQuery} AND p.private = false ${
         buildTagFilter(tags)
-      } ${buildSortClause(query.sort)} LIMIT ${pageSize} OFFSET ${
+      } ${buildSortClause(query.sort)} LIMIT ${pageSize + 1} OFFSET ${
         (Number(query.p || "1") - 1) * pageSize
       };`,
     );
+
+  return paginate(event, rows, pageSize);
 });

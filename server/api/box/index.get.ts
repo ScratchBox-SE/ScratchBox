@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
   const search = query.q?.trim();
   const escaped = search?.replace(/[\\%_]/g, "\\$&");
 
-  return await db.select({
+  const rows = await db.select({
     id: schema.boxes.id,
     name: schema.boxes.name,
     description: schema.boxes.description,
@@ -29,6 +29,8 @@ export default defineEventHandler(async (event) => {
       ),
     )
     .orderBy(desc(schema.boxes.createdAt))
-    .limit(pageSize)
+    .limit(pageSize + 1)
     .offset(offset);
+
+  return paginate(event, rows, pageSize);
 });
