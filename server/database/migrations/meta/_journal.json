@@ -124,6 +124,13 @@
       "when": 1791800000000,
       "tag": "0018_likes_created_at",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1794040099381,
+      "tag": "0019_init_boxes",
+      "breakpoints": true
     }
   ]
 }

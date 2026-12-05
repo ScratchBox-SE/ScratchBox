@@ -8,6 +8,12 @@ const projects = await $fetch<{
   headers: useRequestHeaders(["cookie"]),
 });
 
+const boxes = await $fetch<
+  { id: string; name: string; type: string; owner: string; role: string }[]
+>(`/api/user/${route.params.name}/boxes`, {
+  headers: useRequestHeaders(["cookie"]),
+}).catch(() => []);
+
 const profilePicture = await getProfilePicture(route.params.name as string);
 
 const roles = await $fetch<string[]>(
@@ -46,6 +52,12 @@ useHead({
         :class="{ banned: role === 'banned' }"
       >{{ role }}</span>
     </div>
+    <template v-if="boxes.length > 0">
+      <h2>Boxes</h2>
+      <div class="user-projects">
+        <BoxCard v-for="box in boxes" :key="box.id" v-bind="box" />
+      </div>
+    </template>
     <p v-if="projects.private === undefined && projects.public.length === 0">
       {{ route.params.name }} doesn't have any public projects yet.
     </p>

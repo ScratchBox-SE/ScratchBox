@@ -113,3 +113,48 @@ export const packageToolkits = sqliteTable("package_toolkits", {
     sql`(strftime('%s', 'now'))`,
   ).notNull(),
 });
+
+export const boxes = sqliteTable("boxes", {
+  id: text("id").notNull().primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  type: text("type").notNull(), // "public" | "private"
+  owner: text("owner").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(
+    sql`(strftime('%s', 'now'))`,
+  ).notNull(),
+});
+
+// owner is not in `box_members` since they're already stored in `boxes` as `owner`
+export const boxMembers = sqliteTable("box_members", {
+  boxId: text("box_id").notNull().references(() => boxes.id),
+  user: text("user").notNull(),
+  role: text("role").notNull().default("member"), // "member" | "admin"
+  addedAt: integer("added_at", { mode: "timestamp" }).default(
+    sql`(strftime('%s', 'now'))`,
+  ).notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.boxId, t.user] }),
+]);
+
+export const boxInvites = sqliteTable("box_invites", {
+  boxId: text("box_id").notNull().references(() => boxes.id),
+  user: text("user").notNull(),
+  invitedBy: text("invited_by").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(
+    sql`(strftime('%s', 'now'))`,
+  ).notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.boxId, t.user] }),
+]);
+
+export const boxProjects = sqliteTable("box_projects", {
+  boxId: text("box_id").notNull().references(() => boxes.id),
+  projectId: text("project_id").notNull().references(() => projects.id),
+  addedBy: text("added_by").notNull(),
+  addedAt: integer("added_at", { mode: "timestamp" }).default(
+    sql`(strftime('%s', 'now'))`,
+  ).notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.boxId, t.projectId] }),
+]);

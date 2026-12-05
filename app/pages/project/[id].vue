@@ -150,6 +150,43 @@ const isOwner = computed(() =>
 );
 const canModEdit = computed(() => canModerate && !isOwner.value);
 
+const { data: projectBoxes, refresh: refreshProjectBoxes } = await useFetch<
+  { id: string; name: string; type: string }[]
+>(`/api/project/${projectId}/boxes`);
+
+const boxDialogOpen = ref(false);
+const boxDialogError = ref("");
+const addableBoxes = ref<{ id: string; name: string; type: string }[]>([]);
+
+const openBoxDialog = async () => {
+  boxDialogOpen.value = true;
+  boxDialogError.value = "";
+  try {
+    const mine = await $fetch<{ id: string; name: string; type: string }[]>(
+      "/api/box/mine",
+    );
+    const inBoxes = new Set(projectBoxes.value?.map((b) => b.id));
+    addableBoxes.value = mine.filter((b) => !inBoxes.has(b.id));
+  } catch (e) {
+    boxDialogError.value = (e as { data?: { statusMessage?: string } })?.data
+      ?.statusMessage ?? "Failed to load your boxes";
+  }
+};
+
+const addToBox = async (boxId: string) => {
+  try {
+    await $fetch(`/api/box/${boxId}/projects`, {
+      method: "POST",
+      body: { projectId },
+    });
+    addableBoxes.value = addableBoxes.value.filter((b) => b.id !== boxId);
+    await refreshProjectBoxes();
+  } catch (e) {
+    boxDialogError.value = (e as { data?: { statusMessage?: string } })?.data
+      ?.statusMessage ?? "Failed to add to box";
+  }
+};
+
 const editing = ref(false);
 const modEditReason = ref("");
 const modEditError = ref("");
@@ -702,6 +739,25 @@ const openEditor = async () => {
         allowfullscreen="true"
       />
     </div>
+    <Dialog title="Add to Box" v-model:open="boxDialogOpen">
+      <p v-if="addableBoxes.length === 0 && !boxDialogError">
+        You aren't in any boxes this project can be added to.
+        <NuxtLink to="/boxes">Browse boxes</NuxtLink>
+      </p>
+      <div class="pick-grid" v-if="addableBoxes.length > 0">
+        <div v-for="box in addableBoxes" :key="box.id" class="pick-card">
+          <object :data="`/api/box/${box.id}/thumbnail`" type="image/png">
+            <nuxt-img src="/default-thumbnail.png" />
+          </object>
+          <span class="name">
+            <Icon v-if="box.type === 'private'" name="ri:lock-line" />
+            {{ box.name }}
+          </span>
+          <button @click="addToBox(box.id)">Add</button>
+        </div>
+      </div>
+      <p class="create-error" v-if="boxDialogError">{{ boxDialogError }}</p>
+    </Dialog>
     <div class="right">
       <div class="inner">
         <h2>Description</h2>
@@ -715,6 +771,9 @@ const openEditor = async () => {
             {{ project?.likes }}
           </button>
           <div v-if="!editing">
+            <button v-if="isOwner" @click="openBoxDialog">
+              <Icon name="ri:inbox-line" /> Add to Box
+            </button>
             <a
               class="package"
               :href="`/package/${projectId}`"
@@ -760,33 +819,52 @@ const openEditor = async () => {
       </div>
     </div>
   </div>
-  <div
-    class="comment-section"
-    v-if="user.loggedIn || project?.comments.length > 0"
-  >
-    <div class="textarea-container" v-if="user.loggedIn">
-      <textarea
-        name="comment-create-field"
-        placeholder="Leave a comment!"
-        v-model="commentContent"
-        maxlength="500"
-        style="font-size: 1rem"
-      />
-      <p class="form-error" v-if="commentError?.target === 'new'">
-        {{ commentError.message }}
-      </p>
-      <div class="button-spacer">
-        <button @click="comment">
-          <Icon name="ri:send-plane-fill" /> Comment
-        </button>
+  <div class="project-lower">
+    <div
+      class="comment-section"
+      v-if="user.loggedIn || project?.comments.length > 0"
+    >
+      <div class="textarea-container" v-if="user.loggedIn">
+        <textarea
+          name="comment-create-field"
+          placeholder="Leave a comment!"
+          v-model="commentContent"
+          maxlength="500"
+          style="font-size: 1rem"
+        />
+        <p class="form-error" v-if="commentError?.target === 'new'">
+          {{ commentError.message }}
+        </p>
+        <div class="button-spacer">
+          <button @click="comment">
+            <Icon name="ri:send-plane-fill" /> Comment
+          </button>
+        </div>
       </div>
-    </div>
 
-    <CommentNode
-      v-for="node in commentTree"
-      :key="node.id"
-      :comment="node"
-    />
+      <CommentNode
+        v-for="node in commentTree"
+        :key="node.id"
+        :comment="node"
+      />
+    </div>
+    <aside class="box-sidebar" v-if="projectBoxes && projectBoxes.length > 0">
+      <h2>Boxes</h2>
+      <NuxtLink
+        v-for="box in projectBoxes"
+        :key="box.id"
+        :to="`/box/${box.id}`"
+        class="box-link"
+      >
+        <object :data="`/api/box/${box.id}/thumbnail`" type="image/png">
+          <nuxt-img src="/default-thumbnail.png" />
+        </object>
+        <span class="name">
+          <Icon v-if="box.type === 'private'" name="ri:lock-line" />
+          {{ box.name }}
+        </span>
+      </NuxtLink>
+    </aside>
   </div>
 
   <Dialog title="Comment History" v-model:open="historyOpen">
@@ -1011,6 +1089,76 @@ body.project-page main {
     &.deleted {
       background: var(--color-error-background);
       color: var(--color-error);
+    }
+  }
+}
+
+.project-lower {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+
+  & > .comment-section {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  & .box-sidebar {
+    width: 14rem;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    & h2 {
+      margin: 0;
+    }
+
+    & .box-link {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-weight: bold;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+
+      & object,
+      & img {
+        width: 100%;
+        border-radius: 0.75rem;
+      }
+
+      & .name {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 912px) {
+  .project-lower {
+    flex-direction: column-reverse;
+
+    & > .comment-section,
+    & .box-sidebar {
+      width: 100%;
+    }
+
+    & .box-sidebar {
+      flex-direction: row;
+      flex-wrap: wrap;
+
+      & h2 {
+        width: 100%;
+      }
+
+      & .box-link {
+        width: 10rem;
+      }
     }
   }
 }

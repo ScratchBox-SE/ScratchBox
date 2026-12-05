@@ -57,6 +57,10 @@ export default defineEventHandler(async (event) => {
     eq(schema.projectTags.projectId, projectId),
   );
 
+  await db.delete(schema.boxProjects).where(
+    eq(schema.boxProjects.projectId, projectId),
+  );
+
   await db.delete(schema.projects).where(eq(schema.projects.id, projectId));
 
   await regenTex3DS();

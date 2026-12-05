@@ -48,6 +48,9 @@ const handleClick = (e: MouseEvent) => {
     <div class="content">
       <slot />
     </div>
+    <div class="dialog-actions" v-if="$slots.actions">
+      <slot name="actions" />
+    </div>
   </dialog>
 </template>
 <style>
@@ -91,7 +94,8 @@ dialog {
     font-weight: unset;
 
     & input,
-    & select {
+    & select,
+    & textarea {
       background-color: var(--color-background);
       border: none;
       outline: none;
@@ -103,19 +107,81 @@ dialog {
       }
     }
 
-    & button {
-      background-color: var(--color-primary);
-      padding: 0.5rem;
-      color: var(--color-primary-text) !important;
-      border: none;
-      border-radius: 0.5rem;
-      cursor: pointer;
-      font-size: 0.875rem;
-      align-self: flex-end;
+    & textarea {
+      resize: vertical;
+      font-family: inherit;
+    }
 
-      & * {
-        color: inherit !important;
+    & .pick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+      gap: 0.75rem;
+      width: min(34rem, 80vw);
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    & .pick-card {
+      background: var(--color-background);
+      border-radius: 1rem;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      & object,
+      & img {
+        width: 100%;
+        border-radius: 0.75rem;
       }
+
+      & .name {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: bold;
+        overflow-wrap: anywhere;
+      }
+
+      & button {
+        align-self: stretch;
+        margin-top: auto;
+      }
+    }
+
+    & button {
+      align-self: flex-end;
+    }
+  }
+
+  & .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+
+    & > .start {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-right: auto;
+    }
+  }
+
+  & .content button,
+  & .dialog-actions button {
+    background-color: var(--color-primary);
+    padding: 0.5rem;
+    color: var(--color-primary-text) !important;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+
+    & * {
+      color: inherit !important;
     }
   }
 }
