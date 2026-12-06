@@ -233,6 +233,9 @@ export const renameUser = (oldName: string, newName: string) => {
     tx.update(schema.projectEditLog).set({ editedBy: newName }).where(
       eq(schema.projectEditLog.editedBy, oldName),
     ).run();
+    tx.update(schema.news).set({ author: newName }).where(
+      eq(schema.news.author, oldName),
+    ).run();
     tx.update(schema.usernameReservations).set({ user: newName }).where(
       eq(schema.usernameReservations.user, oldName),
     ).run();

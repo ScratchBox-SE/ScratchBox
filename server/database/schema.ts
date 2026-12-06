@@ -186,3 +186,30 @@ export const boxProjects = sqliteTable("box_projects", {
 }, (t) => [
   primaryKey({ columns: [t.boxId, t.projectId] }),
 ]);
+
+export const news = sqliteTable("news", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  author: text("author"), // ScratchBox username
+  hasImage: integer("has_image", { mode: "boolean" }).default(false).notNull(),
+  source: text("source").notNull().default("manual"), // "manual" | "github"
+  githubReleaseId: text("github_release_id").unique(),
+  githubUrl: text("github_url"),
+  githubAuthorId: text("github_author_id"),
+  githubAuthorLogin: text("github_author_login"),
+  githubAuthorUrl: text("github_author_url"),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(
+    sql`(strftime('%s', 'now'))`,
+  ).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).default(
+    sql`(strftime('%s', 'now'))`,
+  ).notNull(),
+});
+
+export const newsTags = sqliteTable("news_tags", {
+  newsId: integer("news_id").notNull().references(() => news.id),
+  tag: text("tag").notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.newsId, t.tag] }),
+]);

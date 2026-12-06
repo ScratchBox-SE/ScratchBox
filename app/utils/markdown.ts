@@ -44,3 +44,48 @@ md.render = (markdown, env) => {
 };
 
 export default md;
+
+const richMd = new MarkdownIt({ html: false, linkify: true });
+richMd.use(emoji);
+
+export const renderRichMarkdown = (markdown: string) =>
+  sanitizeHtml(richMd.render(markdown), {
+    allowedTags: [
+      "em",
+      "strong",
+      "s",
+      "del",
+      "a",
+      "pre",
+      "code",
+      "br",
+      "hr",
+      "ol",
+      "ul",
+      "li",
+      "blockquote",
+      "p",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "table",
+      "thead",
+      "tbody",
+      "tr",
+      "th",
+      "td",
+    ],
+    allowedAttributes: { a: ["href", "target", "rel"], code: ["class"] },
+    transformTags: {
+      a: (tagName, attribs) => {
+        if (attribs.href && attribs.href.startsWith("http")) {
+          attribs.target = "_blank";
+          attribs.rel = "noopener noreferrer";
+        }
+        return { tagName, attribs };
+      },
+    },
+  });

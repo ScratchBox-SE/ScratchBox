@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import md from "~/utils/markdown";
+import md, { renderRichMarkdown } from "~/utils/markdown";
 
-const props = defineProps<{ markdown: string }>();
+const props = defineProps<{ markdown: string; rich?: boolean }>();
 
-const renderedMarkdown = computed(() => md.render(props.markdown));
+const renderedMarkdown = computed(() =>
+  props.rich ? renderRichMarkdown(props.markdown) : md.render(props.markdown)
+);
 </script>
 <template>
-  <div class="mdtext" v-html="renderedMarkdown"></div>
+  <div
+    class="mdtext"
+    :class="{ rich: props.rich }"
+    v-html="renderedMarkdown"
+  ></div>
 </template>
 <style>
 *:not(pre) > code,
@@ -35,5 +41,24 @@ hr {
 .mdtext {
   word-wrap: break-word;
   white-space: pre-line;
+
+  &.rich {
+    white-space: normal;
+
+    & > * + * {
+      margin-top: 0.75rem;
+    }
+
+    & ul,
+    & ol {
+      padding-left: 1.5rem;
+    }
+
+    & th,
+    & td {
+      border: 1px solid var(--color-blockquote);
+      padding: 0.25rem 0.5rem;
+    }
+  }
 }
 </style>

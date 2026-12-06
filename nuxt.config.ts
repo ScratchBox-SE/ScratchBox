@@ -28,6 +28,7 @@ export default defineNuxtConfig({
     publicUrl: process.env.PUBLIC_URL,
     githubClientId: process.env.GITHUB_CLIENT_ID,
     githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
+    githubWebhookSecret: process.env.GITHUB_WEBHOOK_SECRET,
     roturClientId: process.env.ROTUR_CLIENT_ID,
     roturClientSecret: process.env.ROTUR_CLIENT_SECRET,
   },

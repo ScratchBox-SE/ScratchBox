@@ -151,6 +151,7 @@ onUnmounted(() => {
       </template>
       <NuxtLink v-else :to="editorURL">Create</NuxtLink>
       <NuxtLink to="/explore">Explore</NuxtLink>
+      <NuxtLink to="/news">News</NuxtLink>
       <NuxtLink v-if="canModerate" to="/admin"
       >Moderate</NuxtLink>
       <NuxtLink v-if="canModerate" to="/reports"
@@ -221,6 +222,7 @@ onUnmounted(() => {
           </template>
           <NuxtLink v-else :to="editorURL">Create</NuxtLink>
           <NuxtLink to="/explore">Explore</NuxtLink>
+          <NuxtLink to="/news">News</NuxtLink>
           <NuxtLink v-if="canModerate" to="/admin"
           >Moderate</NuxtLink>
           <NuxtLink v-if="canModerate" to="/reports"
