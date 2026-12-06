@@ -2,28 +2,6 @@ import { db } from "../../../utils/drizzle";
 import * as schema from "../../../database/schema";
 import { count, desc, eq } from "drizzle-orm";
 
-interface UserData {
-  id: number;
-  username: string;
-  scratchteam: boolean;
-  history: {
-    joined: string;
-  };
-  profile: {
-    id: number;
-    images: {
-      "90x90": string;
-      "60x60": string;
-      "55x55": string;
-      "50x50": string;
-      "32x32": string;
-    };
-    status: string;
-    bio: string;
-    country: string;
-  };
-}
-
 export default defineEventHandler(async (event) => {
   const projectId = getRouterParam(event, "id") as string;
 
@@ -63,29 +41,25 @@ export default defineEventHandler(async (event) => {
       const originalComment = commentsById.get(comment.originalId);
       const createdAt = originalComment?.createdAt ?? comment.createdAt;
 
-      // Get user's profile picture
-      const data = await $fetch<UserData>(
-        `https://api.scratch.mit.edu/users/${comment.user}`,
-      );
+      const userPicture = (await getUserPicture(comment.user)) ??
+        DEFAULT_AVATAR;
 
       processedComments.push({
         ...comment,
         edited: comment.originalId !== comment.id,
         createdAt,
-        userPicture: data.profile.images["90x90"],
+        userPicture,
       });
     }
   }
 
   setHeader(event, "Access-Control-Allow-Origin", "*");
 
-  const data = await $fetch<UserData>(
-    `https://api.scratch.mit.edu/users/${project.user}`,
-  );
+  const userPicture = (await getUserPicture(project.user)) ?? DEFAULT_AVATAR;
 
   return {
     ...project,
-    userPicture: data.profile.images["90x90"],
+    userPicture,
     likes: (await db.select({ count: count() }).from(schema.projectLikes).where(
       eq(schema.projectLikes.projectId, projectId),
     ))[0]?.count,

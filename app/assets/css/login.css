@@ -1,0 +1,122 @@
+body.login-page main {
+  max-width: 640px;
+  display: grid;
+  place-content: center;
+}
+
+.login {
+  background: var(--color-secondary-background);
+  padding: 2rem;
+  border-radius: 2rem;
+  text-align: center;
+
+  & h1 {
+    margin-bottom: 1rem;
+  }
+
+  & ol {
+    text-align: left;
+    margin: 0 auto 1rem;
+    max-width: 480px;
+  }
+
+  & .hint {
+    margin-top: 1rem;
+    opacity: 0.8;
+    font-size: 0.9rem;
+  }
+
+  & .terms-notice {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-blockquote);
+    opacity: 0.7;
+    font-size: 0.8rem;
+  }
+
+  & button,
+  & a.provider {
+    width: max-content;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+    font-size: 0.875rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+
+    & * {
+      color: inherit;
+    }
+  }
+}
+
+.login {
+  & .error {
+    color: var(--color-error, #e5484d);
+    margin-bottom: 1rem;
+  }
+
+  & .password-form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 320px;
+    margin: 0 auto;
+
+    & input {
+      background-color: var(--color-background);
+      border: none;
+      outline: none;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+
+      &:focus {
+        outline: 2px solid var(--color-primary);
+      }
+    }
+
+    & button {
+      margin: 0 auto;
+    }
+  }
+
+  & .switch {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+
+  & .divider {
+    margin: 1.5rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    opacity: 0.7;
+    font-size: 0.85rem;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid var(--color-blockquote);
+    }
+  }
+
+  & .providers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  & .secondary {
+    background: none;
+    color: inherit;
+    opacity: 0.8;
+  }
+}

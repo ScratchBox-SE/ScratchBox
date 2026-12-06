@@ -408,8 +408,10 @@ useHead({
         You don't have any projects that aren't already in this box.
       </p>
       <div class="pick-grid" v-if="addableProjects.length > 0">
-        <div v-for="project in addableProjects" :key="project.id" class="pick-card">
-          <object :data="`/api/project/${project.id}/thumbnail`" type="image/png">
+        <div v-for="project in addableProjects" :key="project.id"
+          class="pick-card">
+          <object :data="`/api/project/${project.id}/thumbnail`"
+            type="image/png">
             <nuxt-img src="/default-thumbnail.png" />
           </object>
           <span class="name">{{ project.name }}</span>

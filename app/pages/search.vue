@@ -8,7 +8,13 @@ const isBoxes = () => route.query.type === "boxes";
 
 const fetchBoxes = () =>
   toPage($fetch.raw<
-    { id: string; name: string; type: string; owner: string; projects: number }[]
+    {
+      id: string;
+      name: string;
+      type: string;
+      owner: string;
+      projects: number;
+    }[]
   >("/api/box", { query: { q: route.query.q, p: page(), ps: 12 } }));
 
 const fetchProjects = () =>

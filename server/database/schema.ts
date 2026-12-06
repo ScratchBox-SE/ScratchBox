@@ -55,7 +55,35 @@ export const authTokens = sqliteTable("auth_tokens", {
   createdAt: integer("created_at", { mode: "timestamp" }).default(
     sql`(strftime('%s', 'now'))`,
   ).notNull(),
+  linkUser: text("link_user"),
 });
+
+export const users = sqliteTable("users", {
+  username: text("username").notNull().primaryKey(),
+  usernameKey: text("username_key").notNull().unique(),
+  passwordHash: text("password_hash"), // optional ofc
+  renamedAt: integer("renamed_at", { mode: "timestamp" }),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(
+    sql`(strftime('%s', 'now'))`,
+  ).notNull(),
+});
+
+export const usernameReservations = sqliteTable("username_reservations", {
+  usernameKey: text("username_key").notNull().primaryKey(),
+  user: text("user").notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+});
+
+export const authIdentities = sqliteTable("auth_identities", {
+  provider: text("provider").notNull(), // "scratch" | "github" | "rotur"
+  externalId: text("external_id").notNull(),
+  user: text("user").notNull().references(() => users.username),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(
+    sql`(strftime('%s', 'now'))`,
+  ).notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.provider, t.externalId] }),
+]);
 
 export const reports = sqliteTable("reports", {
   id: integer("id").primaryKey({ autoIncrement: true }),

@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   const box = await getBoxOrThrow(getRouterParam(event, "id") as string);
   assertBoxManager(await getBoxRole(box, username));
 
-  const target = await assertScratchUserExists(await readUserBody(event));
+  const target = await assertUserExists(await readUserBody(event));
   await assertTargetNotBanned(target);
 
   if (await getBoxRole(box, target)) {

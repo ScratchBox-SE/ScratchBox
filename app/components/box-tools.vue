@@ -10,7 +10,9 @@ const { data: invites, refresh: refreshInvites } = await useAsyncData(
   "my-box-invites",
   () =>
     user.loggedIn
-      ? $fetch<{ id: string; name: string; owner: string; invitedBy: string }[]>(
+      ? $fetch<
+        { id: string; name: string; owner: string; invitedBy: string }[]
+      >(
         "/api/box/invites",
         { headers: useRequestHeaders(["cookie"]) },
       )
@@ -94,7 +96,8 @@ const createBox = async () => {
       />
       <select v-model="createType">
         <option value="public">Public - listed on Explore and Search</option>
-        <option value="private">Private - unlisted, anyone with the link can view</option>
+        <option
+          value="private">Private - unlisted, anyone with the link can view</option>
       </select>
       <p class="create-error" v-if="createError">{{ createError }}</p>
       <button @click="createBox">Create</button>

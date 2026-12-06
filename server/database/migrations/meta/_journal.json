@@ -131,6 +131,20 @@
       "when": 1794040099381,
       "tag": "0019_init_boxes",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796589787547,
+      "tag": "0020_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796590441135,
+      "tag": "0021_renames",
+      "breakpoints": true
     }
   ]
 }

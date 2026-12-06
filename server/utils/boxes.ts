@@ -80,17 +80,13 @@ export const readUserBody = async (event: Parameters<typeof readBody>[0]) => {
   return body.user.trim();
 };
 
-export const assertScratchUserExists = async (
-  user: string,
-): Promise<string> => {
-  const data = await $fetch<{ username: string }>(
-    `https://api.scratch.mit.edu/users/${encodeURIComponent(user)}`,
-  ).catch(() => null);
+export const assertUserExists = async (user: string): Promise<string> => {
+  const account = await getUser(user);
 
-  if (!data) {
+  if (!account) {
     throw createError({ statusCode: 404, statusMessage: "User not found" });
   }
-  return data.username;
+  return account.username;
 };
 
 export const assertTargetNotBanned = async (user: string) => {

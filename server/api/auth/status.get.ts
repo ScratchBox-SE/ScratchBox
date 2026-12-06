@@ -1,4 +1,3 @@
-import jwt from "jsonwebtoken";
 import { eq } from "drizzle-orm";
 import { db } from "../../utils/drizzle";
 import * as schema from "../../database/schema";
@@ -6,6 +5,7 @@ import {
   AUTH_TOKEN_VALIDITY_MS,
   findVerifyingComment,
 } from "../../utils/scratchAuth";
+import { completeProviderLogin } from "../../utils/accounts";
 
 export default defineEventHandler(async (event) => {
   const privateCode = getQuery(event).privateCode as string;
@@ -32,9 +32,13 @@ export default defineEventHandler(async (event) => {
     return { valid: false, expired: true };
   }
 
-  const username = await findVerifyingComment(pending.publicCode);
+  if (pending.linkUser && getOptionalUsername(event) !== pending.linkUser) {
+    throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
+  }
 
-  if (!username) {
+  const scratchUsername = await findVerifyingComment(pending.publicCode);
+
+  if (!scratchUsername) {
     return { valid: false, expired: false };
   }
 
@@ -42,26 +46,29 @@ export default defineEventHandler(async (event) => {
     eq(schema.authTokens.privateCode, privateCode),
   );
 
-  setCookie(
+  const outcome = await completeProviderLogin(
     event,
-    "SB_TOKEN",
-    jwt.sign({ username }, useRuntimeConfig().jwtSecret, { expiresIn: "14d" }),
     {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 1209600, // 14 days
-      domain: process.env.NODE_ENV === "production"
-        ? getRequestURL(event).hostname
-        : undefined,
+      provider: "scratch",
+      externalId: scratchUsername.toLowerCase(),
+      suggested: scratchUsername,
     },
+    pending.linkUser,
   );
 
-  const ban = await getActiveBan(username);
+  if (outcome.status === "linked") {
+    return { valid: true, linked: true };
+  }
+
+  if (outcome.status === "needs-signup") {
+    return { valid: true, needsSignup: true, suggested: outcome.suggested };
+  }
+
+  const ban = await getActiveBan(outcome.username);
 
   return {
     valid: true,
-    username,
+    username: outcome.username,
     banned: !!ban,
     banReason: ban?.description ?? null,
     banExpiresAt: ban?.expiresAt ?? null,

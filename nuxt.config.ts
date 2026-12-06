@@ -25,6 +25,11 @@ export default defineNuxtConfig({
     jwtSecret: process.env.JWT_SECRET,
     authProjectId: process.env.AUTH_PROJECT_ID,
     authProjectAuthor: process.env.AUTH_PROJECT_AUTHOR,
+    publicUrl: process.env.PUBLIC_URL,
+    githubClientId: process.env.GITHUB_CLIENT_ID,
+    githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
+    roturClientId: process.env.ROTUR_CLIENT_ID,
+    roturClientSecret: process.env.ROTUR_CLIENT_SECRET,
   },
   fileStorage: {
     mount: process.env.MOUNT,

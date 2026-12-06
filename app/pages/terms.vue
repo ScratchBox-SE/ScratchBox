@@ -9,7 +9,7 @@ useHead({
 <template>
   <div class="terms">
     <h1>Terms of Service</h1>
-    <p class="updated">Last updated: October 10, 2026</p>
+    <p class="updated">Last updated: December 6, 2026</p>
 
     <p>
       ScratchBox is a project hosting and distribution platform for
@@ -21,31 +21,37 @@ useHead({
 
     <h2>1. Eligibility</h2>
     <p>
-      You must have an account on scratch.mit.edu to use ScratchBox, since
-      that's how we verify who you are. If you're not old enough to agree to
-      Scratch's own terms of use, you're not old enough to agree to ours
-      either.
+      You can create a ScratchBox account with a username and password, or
+      by logging in with Scratch, GitHub, or Rotur. If you're not old enough
+      to agree to the terms of the service you log in with (or, with a
+      password account, to agree to ours), you shouldn't use ScratchBox.
     </p>
 
     <h2>2. How Your Account Works</h2>
     <p>
-      ScratchBox does not have its own passwords. Instead, we verify your
-      identity with our own comment-verification system: we generate a
-      one-time code and ask you to post it as a comment on a specific
-      Scratch project from your Scratch account. Once we see that comment,
-      we know you control that Scratch username, and we sign you in as that
-      username.
+      Your ScratchBox username is your own - it doesn't have to match your
+      username anywhere else. You can sign in with a password, or with any
+      login method you've linked to your account (Scratch, GitHub, Rotur),
+      and you can link or unlink methods from Settings at any time.
     </p>
     <p>
-      We never see or store your Scratch password. The login code itself is
-      temporary and automatically deleted once it's used or after 5 minutes,
-      whichever comes first. Signing in sets a session cookie that keeps you
-      logged in for up to 14 days.
+      Logging in with Scratch works with our own comment-verification
+      system: we generate a one-time code and ask you to post it as a comment
+      on a specific Scratch project from your Scratch account. GitHub and
+      Rotur use their standard "log in with" flows, and we ask them for
+      nothing beyond your public profile - never your email address,
+      repositories, or anything else. We never see or store your Scratch,
+      GitHub, or Rotur passwords.
     </p>
     <p>
-      You're responsible for anything that happens under your Scratch
-      username while logged into ScratchBox, the same way you'd be
-      responsible for your own Scratch account.
+      Passwords are stored only as salted hashes. Because we don't have your
+      email address, <strong>a forgotten password can't be reset</strong> -
+      link another login method so you can't get locked out. Signing in sets
+      a session cookie that keeps you logged in for up to 14 days.
+    </p>
+    <p>
+      You're responsible for anything that happens under your account while
+      you're logged in.
     </p>
 
     <h2>3. Your Content</h2>
@@ -107,15 +113,20 @@ useHead({
       We only store information about things you actually do on ScratchBox.
       There is no analytics, telemetry, or tracking of any kind on this
       site - we don't log your visits, page views, IP address, device
-      info, or browsing behavior. If you log in and never upload a project,
-      post a comment, like something, or otherwise interact with the site,
-      <strong>
-        no record of you is stored on our servers at all
-      </strong>. Your session simply lives in a cookie in your own browser;
-      nothing is written to our database until you create something.
+      info, or browsing behavior. Browsing without an account stores nothing
+      about you. Your session lives in a cookie in your own browser.
     </p>
-    <p>Once you do start creating or interacting, here's what gets stored, and only for that:</p>
+    <p>When you create an account or start interacting, here's what gets stored, and only for that:</p>
     <ul>
+      <li>
+        <strong>Your account</strong>: the username you chose, the date you
+        signed up, a salted hash of your password if you set one, and for
+        each login method you link, the identifier that service uses for you
+        (your Scratch username, or the numeric ID GitHub or Rotur assigns -
+        not your email, display name, or profile details). If you change your
+        username, the old one is kept on a 30-day hold so nobody else can take
+        it over, then deleted.
+      </li>
       <li>
         <strong>Projects you upload</strong>: the project file itself,
         generated thumbnails, and metadata like name, description, tags,
@@ -133,16 +144,15 @@ useHead({
         and a log of any moderator edits made to project info.
       </li>
       <li>
-        A short-lived login code during sign-in, which is deleted
+        A short-lived login code during Scratch sign-in, which is deleted
         automatically once used or after it expires - this is temporary and
-        isn't tied to your username until you successfully verify.
+        isn't tied to your account until you successfully verify.
       </li>
     </ul>
     <p>
-      We never collect or store your email address or password - your
-      Scratch password never touches our servers. Your profile picture
-      shown on ScratchBox is fetched live from Scratch's own servers using
-      your username - we don't keep a copy of it.
+      We never collect or store your email address. Your profile picture
+      shown on ScratchBox, if you've linked a Scratch account, is fetched
+      live from Scratch's own servers - we don't keep a copy of it.
     </p>
     <p>
       We don't sell your data, and we don't share it with third parties

@@ -180,6 +180,7 @@ onUnmounted(() => {
           <div v-if="isDropdownOpen">
             <a href="javascript:void(0);" @click="upload.click()">Upload</a>
             <NuxtLink :to="`/user/${user.username}`">Profile</NuxtLink>
+            <NuxtLink to="/settings">Settings</NuxtLink>
             <a href="/api/auth/logout">Log Out</a>
           </div>
         </Transition>
@@ -238,6 +239,7 @@ onUnmounted(() => {
               <div v-if="isMobileDropdownOpen">
                 <a href="javascript:void(0);" @click="upload.click()">Upload</a>
                 <NuxtLink :to="`/user/${user.username}`">Profile</NuxtLink>
+                <NuxtLink to="/settings">Settings</NuxtLink>
                 <a href="/api/auth/logout">Log Out</a>
               </div>
             </Transition>

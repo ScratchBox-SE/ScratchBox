@@ -1,6 +1,23 @@
 <script setup lang="ts">
 const route = useRoute();
 
+const resolved = await $fetch<{ username: string }>(
+  `/api/user/${encodeURIComponent(route.params.name as string)}/resolve`,
+).catch(() => null);
+
+if (!resolved) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: "User not found",
+    fatal: true,
+  });
+}
+if (resolved.username !== route.params.name) {
+  await navigateTo(`/user/${encodeURIComponent(resolved.username)}`, {
+    redirectCode: 302,
+  });
+}
+
 const projects = await $fetch<{
   public: { name: string; description: string; id: string }[];
   private?: { name: string; description: string; id: string }[];
