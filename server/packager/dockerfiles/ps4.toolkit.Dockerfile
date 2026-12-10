@@ -16,7 +16,7 @@ RUN git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git
 
 COPY . .
 
-RUN /opt/ps4-homebrew-sdk/bin/orbis-cmake -B build-ps4 -DCMAKE_VERBOSE_MAKEFILE=OFF -DCMAKE_BUILD_TYPE=Release -DSE_BUNDLE=ON -DSE_APP_NAME=__SE_APP_NAME__ -DSE_APP_AUTHOR=__SE_APP_AUTHOR__ -DSE_APP_DESCRIPTION=__SE_APP_DESCRIPTION__ -DSE_APP_VERSION=__SE_APP_VERSION__ -DSE_APP_TITLEID=ABCD12345 && cmake --build build-ps4 -j2
+RUN /opt/ps4-homebrew-sdk/bin/orbis-cmake -B build-ps4 -DCMAKE_VERBOSE_MAKEFILE=OFF -DCMAKE_BUILD_TYPE=Release -DSE_BUNDLE=ON -DSE_APP_NAME=__SE_APP_NAME__ -DSE_APP_AUTHOR=__SE_APP_AUTHOR__ -DSE_APP_DESCRIPTION=__SE_APP_DESCRIPTION__ -DSE_APP_VERSION=99.88.77 -DSE_APP_TITLEID=ABCD12345 && cmake --build build-ps4 -j2
 
 COPY --from=toolkitctx capture-toolkit.sh /capture-toolkit.sh
 RUN EXTRA_TOOLCHAIN_DIRS=/opt/ps4-homebrew-sdk sh /capture-toolkit.sh /app /app/build-ps4

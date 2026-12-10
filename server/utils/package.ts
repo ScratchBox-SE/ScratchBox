@@ -197,7 +197,11 @@ export const runBuild = async (
   const postbuildCommands = fs.readFileSync(
     path.join(tkDir, "postbuild_commands.txt"),
     "utf8",
-  ).split("\n").map((l) => l.trim()).filter(Boolean);
+  ).split("\n").map((l) => l.trim()).filter(Boolean).map((l) =>
+    platformId === "ps4"
+      ? l.replaceAll(PS4_VERSION_SENTINEL, formatPs4Version(appInfo.version))
+      : l
+  );
 
   const script = buildRelinkScript({
     cc: metadata.cc,
@@ -486,6 +490,17 @@ export const formatWebOSVersion = (version?: string): string => {
     return candidate;
   }
   return "1.0.0";
+};
+
+const PS4_VERSION_SENTINEL = "99.8877";
+
+export const formatPs4Version = (version?: string): string => {
+  const [major, minor, patch] = formatWebOSVersion(version).split(".") as [
+    string,
+    string,
+    string,
+  ];
+  return `${major.padStart(2, "0")}.${minor}${patch}`;
 };
 
 const substituteAppInfo = (
