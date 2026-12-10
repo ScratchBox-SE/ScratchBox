@@ -14,6 +14,7 @@ const platformsMap = {
   "windows": "Windows",
   "psp": "PSP",
   "webos": "webOS",
+  "xbox": "Xbox",
 } as const;
 
 const platformSupportMap = {
@@ -100,6 +101,12 @@ const platformSupportMap = {
     author: false,
     description: true,
     version: false, // at least for now no version
+  },
+  "xbox": {
+    name: true,
+    author: false,
+    description: false,
+    version: false,
   },
 } as const;
 

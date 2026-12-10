@@ -10,8 +10,8 @@ BUILD_DIRS="$*"
 
 is_bundle_path() {
   case "$1" in
-    *bundle/se_project*|*se_project_data*|*se_project_archive*|*libse_project.a*) return 0 ;;
-    *bundle/se_assets*|*se_assets_data*|*se_assets_archive*|*libse_assets.a*) return 0 ;;
+    *bundle/se_project*|*se_project_data*|*se_project_archive*|*libse_project.a*|*libse_project.lib*) return 0 ;;
+    *bundle/se_assets*|*se_assets_data*|*se_assets_archive*|*libse_assets.a*|*libse_assets.lib*) return 0 ;;
     *) return 1 ;;
   esac
 }

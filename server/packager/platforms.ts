@@ -14,6 +14,7 @@ export interface PackagerPlatform {
   env?: Record<string, string>;
   romfsDir?: string;
   cmakePreinstallStub?: boolean;
+  staticLibExt?: string;
 }
 
 export const PACKAGER_PLATFORMS: PackagerPlatform[] = [
@@ -135,11 +136,14 @@ export const PACKAGER_PLATFORMS: PackagerPlatform[] = [
     id: "ps4",
     displayName: "PS4",
     dockerfile: "ps4.toolkit.Dockerfile",
-    image: "gradylink/pacbrew:latest",
+    image: "debian:trixie-slim",
     containerRoot: "/app",
     buildDir: "build-ps4",
     outputs: ["scratch-ps4.pkg"],
     bundleOS: "unix",
+    env: { PS4_HOMEBREW_SDK: "/opt/ps4-homebrew-sdk" },
+    prebuild:
+      "apt-get update && apt-get install -y --no-install-recommends build-essential cmake clang lld llvm python3 pkg-config",
     extraPackageTargets: ["scratch-everywhere_self", "scratch-everywhere_pkg"],
   },
   {
@@ -179,6 +183,26 @@ export const PACKAGER_PLATFORMS: PackagerPlatform[] = [
     cmakePreinstallStub: true,
   },
 ];
+
+PACKAGER_PLATFORMS.push({
+  id: "xbox",
+  displayName: "Xbox",
+  dockerfile: "xbox.toolkit.Dockerfile",
+  image: "debian:trixie",
+  containerRoot: "/app",
+  buildDir: "build-xbox",
+  outputs: ["scratch-xbox.iso", "default.xbe"],
+  bundleOS: "xbox",
+  staticLibExt: "lib",
+  env: {
+    NXDK_DIR: "/app/nxdk",
+    NXDK_SDL3_DIR: "/app/nxdk-sdl3",
+    PATH: "/app/nxdk/bin",
+  },
+  prebuild:
+    "apt-get update && apt-get install -y --no-install-recommends clang-19 lld-19 llvm-19 python3 && " +
+    "for t in clang clang++ lld ld.lld llvm-dlltool llvm-lib llvm-ar llvm-objcopy llvm-strip; do ln -sf /usr/bin/$t-19 /usr/bin/$t; done",
+});
 
 export const getPlatform = (id: string): PackagerPlatform | undefined => {
   return PACKAGER_PLATFORMS.find((p) => p.id === id);

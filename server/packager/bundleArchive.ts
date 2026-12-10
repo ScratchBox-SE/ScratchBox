@@ -16,12 +16,13 @@ export const BUNDLE_RUNTIME_INCLUDE_DIR = path.join(
   "runtime",
 );
 
-export type BundleOS = "unix" | "macos" | "windows" | "wasm";
+export type BundleOS = "unix" | "macos" | "windows" | "xbox" | "wasm";
 
 const TEMPLATE_FILES: Record<BundleOS, string> = {
   unix: "incbin_unix.S.in",
   macos: "incbin_macos.S.in",
   windows: "incbin_windows.S.in",
+  xbox: "incbin_xbox.S.in",
   wasm: "incbin_wasm.S.in",
 };
 

@@ -30,7 +30,7 @@ interface PackagerAppInfo {
 }
 
 const BUNDLE_ARTIFACT_RE =
-  /(^|[\\/])(libse_(project|assets)\.a|se_(project|assets)_(data|archive)[^\\/]*)$|(^|[\\/])bundle[\\/]se_(project|assets)/;
+  /(^|[\\/])(libse_(project|assets)\.(a|lib)|se_(project|assets)_(data|archive)[^\\/]*)$|(^|[\\/])bundle[\\/]se_(project|assets)/;
 const isBundleArtifact = (p: string): boolean => BUNDLE_ARTIFACT_RE.test(p);
 
 export const runBuild = async (
@@ -212,6 +212,7 @@ export const runBuild = async (
     env: platform.env,
     useBundledAssets: !platform.romfsDir,
     cmakePreinstallStub: platform.cmakePreinstallStub,
+    staticLibExt: platform.staticLibExt ?? "a",
   });
 
   const buildMountPath = `${platform.containerRoot}/${platform.buildDir}`;
@@ -379,6 +380,7 @@ const buildRelinkScript = (opts: {
   env?: Record<string, string>;
   useBundledAssets: boolean;
   cmakePreinstallStub?: boolean;
+  staticLibExt: string;
 }): string => {
   const flags = opts.extraCompilerArgs.join(" ");
   const lines: string[] = ["set -e"];
@@ -419,8 +421,8 @@ const buildRelinkScript = (opts: {
       lines.push(
         `${opts.cc} ${flags} -c ${name}_data.S -o ${name}_data.S.o`,
         `${opts.cc} ${flags} -I /scratchbox-bundle-runtime -c ${name}_archive.c -o ${name}_archive.c.o`,
-        `rm -f lib${name}.a`,
-        `${opts.ar} rcs lib${name}.a ${name}_data.S.o ${name}_archive.c.o`,
+        `rm -f lib${name}.${opts.staticLibExt}`,
+        `${opts.ar} rcs lib${name}.${opts.staticLibExt} ${name}_data.S.o ${name}_archive.c.o`,
       );
     }
   }
@@ -429,8 +431,8 @@ const buildRelinkScript = (opts: {
 
   const link = substituteAppInfo(
     opts.linkCommand
-      .replaceAll("__SE_PROJECT_LIB__", "libse_project.a")
-      .replaceAll("__SE_ASSETS_LIB__", "libse_assets.a"),
+      .replaceAll("__SE_PROJECT_LIB__", `libse_project.${opts.staticLibExt}`)
+      .replaceAll("__SE_ASSETS_LIB__", `libse_assets.${opts.staticLibExt}`),
     opts.appInfo,
   );
   lines.push(link);
@@ -491,21 +493,24 @@ const substituteAppInfo = (
   command: string,
   appInfo: PackagerAppInfo,
 ): string => {
-  return command
-    .replaceAll(
-      "__SE_APP_NAME__",
-      shellQuote(appInfo.name ?? "Scratch Everywhere!"),
-    )
-    .replaceAll(
-      "__SE_APP_AUTHOR__",
-      shellQuote(appInfo.author ?? "Scratch Everywhere! Contributors"),
-    )
-    .replaceAll(
-      "__SE_APP_DESCRIPTION__",
-      shellQuote(appInfo.description ?? "Play Scratch games on anything!"),
-    )
-    .replaceAll("__SE_APP_VERSION__", shellQuote(appInfo.version ?? "1.0.0"))
-    .replaceAll("__SE_APP_TITLEID__", shellQuote(appInfo.titleId ?? ""));
+  const values: Record<string, string> = {
+    __SE_APP_NAME__: appInfo.name ?? "Scratch Everywhere!",
+    __SE_APP_AUTHOR__: appInfo.author ?? "Scratch Everywhere! Contributors",
+    __SE_APP_DESCRIPTION__: appInfo.description ??
+      "Play Scratch games on anything!",
+    __SE_APP_VERSION__: appInfo.version ?? "1.0.0",
+    __SE_APP_TITLEID__: appInfo.titleId ?? "",
+  };
+  let out = command;
+  for (const [key, value] of Object.entries(values)) {
+    out = out.replace(
+      new RegExp(`("[^"\\s]*)${key}([^"\\s]*")`, "g"),
+      (_m, pre: string, post: string) =>
+        pre + value.replace(/[\\"$`]/g, "\\$&") + post,
+    );
+    out = out.replaceAll(key, shellQuote(value));
+  }
+  return out;
 };
 
 const runDocker = (

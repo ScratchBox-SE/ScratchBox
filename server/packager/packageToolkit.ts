@@ -558,8 +558,8 @@ const extractAllRecipeCommands = (
 
 const templatize = (command: string): string => {
   return command
-    .replace(/\S*libse_project\.a/g, "__SE_PROJECT_LIB__")
-    .replace(/\S*libse_assets\.a/g, "__SE_ASSETS_LIB__")
+    .replace(/\S*libse_project\.(?:a|lib)/g, "__SE_PROJECT_LIB__")
+    .replace(/\S*libse_assets\.(?:a|lib)/g, "__SE_ASSETS_LIB__")
     .replaceAll("ABCD12345", "__SE_APP_TITLEID__");
 };
 
