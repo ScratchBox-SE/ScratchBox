@@ -238,11 +238,10 @@ export const runBuild = async (
     ).filter(Boolean)
     : [];
 
-  const thumbnailPath = getFileLocally(`${projectId}.png`, "/thumbnails");
   const iconStageDir = path.join(workDir, "icons");
   const generatedIcons = await generateProjectIcons(
     platform,
-    thumbnailPath,
+    getProjectAssetSources(projectId),
     iconStageDir,
   );
   const generatedIconPaths = new Set(

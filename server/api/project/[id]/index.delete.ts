@@ -63,5 +63,9 @@ export default defineEventHandler(async (event) => {
 
   await db.delete(schema.projects).where(eq(schema.projects.id, projectId));
 
+  await deleteProjectAsset(projectId, "16x9");
+  await deleteProjectAsset(projectId, "1x1");
+  await clearGeneratedAssets(projectId);
+
   await regenTex3DS();
 });

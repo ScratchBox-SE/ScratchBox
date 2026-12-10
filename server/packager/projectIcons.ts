@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import type { PackagerPlatform } from "./platforms";
+import { pickClosestAsset } from "../utils/projectAssets";
 
 interface IconSpec {
   relPath: string;
@@ -102,16 +103,20 @@ export interface GeneratedIcon {
   hostPath: string;
 }
 
+export type IconSources = Partial<Record<"16x9" | "4x3" | "1x1", string>>;
+
 export const generateProjectIcons = async (
   platform: PackagerPlatform,
-  thumbnailPath: string,
+  sources: IconSources,
   stageDir: string,
 ): Promise<GeneratedIcon[]> => {
   const specs = PLATFORM_ICON_SPECS[platform.id];
-  if (!specs || !fs.existsSync(thumbnailPath)) return [];
+  if (!specs) return [];
 
   const results: GeneratedIcon[] = [];
   for (const spec of specs) {
+    const thumbnailPath = pickClosestAsset(sources, spec.width, spec.height);
+    if (!thumbnailPath) continue;
     const hostPath = path.join(stageDir, spec.relPath);
     fs.mkdirSync(path.dirname(hostPath), { recursive: true });
 

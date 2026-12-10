@@ -187,6 +187,94 @@ const addToBox = async (boxId: string) => {
   }
 };
 
+const assetsDialogOpen = ref(false);
+const assetsError = ref("");
+const assetsBusy = ref<string | null>(null);
+const assetsVersion = ref(Date.now());
+const assetSlots = [
+  {
+    ratio: "4x3",
+    label: "4:3",
+    hint: "Project thumbnail (408×306)",
+    removable: false,
+  },
+  {
+    ratio: "16x9",
+    label: "16:9",
+    hint: "Widescreen splash screens and banners (1920×1080)",
+    removable: true,
+  },
+  {
+    ratio: "1x1",
+    label: "1:1",
+    hint: "Square app icons (1024×1024)",
+    removable: true,
+  },
+] as const;
+type AssetRatio = typeof assetSlots[number]["ratio"];
+const assetStatus = ref<Record<AssetRatio, boolean>>({
+  "4x3": true,
+  "16x9": false,
+  "1x1": false,
+});
+const assetUpload = ref<HTMLInputElement | null>(null);
+const assetUploadTarget = ref<AssetRatio | null>(null);
+
+const refreshAssets = async () => {
+  try {
+    assetStatus.value = await $fetch(`/api/project/${projectId}/assets`);
+  } catch {}
+  assetsVersion.value = Date.now();
+};
+const openAssetsDialog = async () => {
+  assetsDialogOpen.value = true;
+  assetsError.value = "";
+  await refreshAssets();
+};
+const pickAsset = (ratio: AssetRatio) => {
+  assetUploadTarget.value = ratio;
+  assetUpload.value?.click();
+};
+const assetErrorMessage = (e: unknown) =>
+  (e as { data?: { statusMessage?: string } })?.data?.statusMessage ??
+    "Something went wrong";
+const handleAssetInput = async (e: Event) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  const ratio = assetUploadTarget.value;
+  input.value = "";
+  if (!file || !ratio) return;
+  assetsBusy.value = ratio;
+  assetsError.value = "";
+  try {
+    const form = new FormData();
+    form.append("file", file, file.name);
+    await $fetch(`/api/project/${projectId}/assets/${ratio}`, {
+      method: "POST",
+      body: form,
+    });
+    await refreshAssets();
+  } catch (err) {
+    assetsError.value = assetErrorMessage(err);
+  } finally {
+    assetsBusy.value = null;
+  }
+};
+const removeAsset = async (ratio: AssetRatio) => {
+  assetsBusy.value = ratio;
+  assetsError.value = "";
+  try {
+    await $fetch(`/api/project/${projectId}/assets/${ratio}`, {
+      method: "DELETE",
+    });
+    await refreshAssets();
+  } catch (err) {
+    assetsError.value = assetErrorMessage(err);
+  } finally {
+    assetsBusy.value = null;
+  }
+};
+
 const editing = ref(false);
 const modEditReason = ref("");
 const modEditError = ref("");
@@ -222,14 +310,6 @@ const projectUpload = useTemplateRef("projectUpload") as Ref<HTMLInputElement>;
 const projectFile = ref<File | null>(null);
 const handleProjectFileInput = (e: Event) => {
   projectFile.value = (e.target as HTMLInputElement).files?.[0] ?? null;
-};
-
-const thumbnailUpload = useTemplateRef(
-  "thumbnailUpload",
-) as Ref<HTMLInputElement>;
-const thumbnailFile = ref<File | null>(null);
-const handleThumbnailFileInput = (e: Event) => {
-  thumbnailFile.value = (e.target as HTMLInputElement).files?.[0] ?? null;
 };
 
 const commentContent = ref("");
@@ -346,9 +426,6 @@ const save = async () => {
     const form = new FormData();
     if (projectFile.value) {
       form.append("file", projectFile.value, projectFile.value.name);
-    }
-    if (thumbnailFile.value) {
-      form.append("thumbnail", thumbnailFile.value, thumbnailFile.value.name);
     }
     form.append("name", name.value);
     form.append("description", description.value);
@@ -739,6 +816,47 @@ const openEditor = async () => {
         allowfullscreen="true"
       />
     </div>
+    <Dialog title="Assets" v-model:open="assetsDialogOpen" v-if="isOwner">
+      <div class="asset-grid">
+        <div v-for="slot in assetSlots" :key="slot.ratio" class="asset-slot">
+          <div class="asset-preview" :class="`ratio-${slot.ratio}`">
+            <img
+              v-if="assetStatus[slot.ratio]"
+              :src="`/api/project/${projectId}/assets/${slot.ratio}?v=${assetsVersion}`"
+              :alt="`${slot.label} asset`"
+            />
+            <span v-else>Not set</span>
+          </div>
+          <strong>{{ slot.label }}</strong>
+          <small>{{ slot.hint }}</small>
+          <div class="asset-actions">
+            <button
+              :disabled="assetsBusy !== null"
+              @click="pickAsset(slot.ratio)"
+            >
+              <Icon name="ri:upload-line" />
+              {{ assetStatus[slot.ratio] ? "Replace" : "Upload" }}
+            </button>
+            <button
+              v-if="slot.removable && assetStatus[slot.ratio]"
+              class="delete"
+              :disabled="assetsBusy !== null"
+              @click="removeAsset(slot.ratio)"
+            >
+              <Icon name="ri:delete-bin-line" /> Remove
+            </button>
+          </div>
+        </div>
+      </div>
+      <input
+        type="file"
+        hidden
+        ref="assetUpload"
+        accept="image/*"
+        @input="handleAssetInput"
+      />
+      <p class="create-error" v-if="assetsError">{{ assetsError }}</p>
+    </Dialog>
     <Dialog title="Add to Box" v-model:open="boxDialogOpen">
       <p v-if="addableBoxes.length === 0 && !boxDialogError">
         You aren't in any boxes this project can be added to.
@@ -801,16 +919,9 @@ const openEditor = async () => {
               accept=".sb3,.sb2,.sb"
               @input="handleProjectFileInput"
             />
-            <button class="thumbnail-upload" @click="thumbnailUpload.click()">
-              <Icon name="ri:image-line" /> Set Thumbnail
+            <button class="thumbnail-upload" @click="openAssetsDialog">
+              <Icon name="ri:image-line" /> Assets
             </button>
-            <input
-              type="file"
-              hidden
-              ref="thumbnailUpload"
-              accept="image/*"
-              @input="handleThumbnailFileInput"
-            />
             <button class="delete" @click="deleteProject">
               <Icon name="ri:delete-bin-line" /> Delete
             </button>
@@ -1441,5 +1552,53 @@ a.package {
   color: var(--color-error) !important;
   text-align: center;
   background-color: var(--color-error-background);
+}
+</style>
+<style>
+.asset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.asset-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: center;
+}
+.asset-preview {
+  width: 100%;
+  max-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  opacity: 0.95;
+}
+.asset-preview.ratio-16x9 {
+  aspect-ratio: 16 / 9;
+}
+.asset-preview.ratio-4x3 {
+  aspect-ratio: 4 / 3;
+}
+.asset-preview.ratio-1x1 {
+  aspect-ratio: 1 / 1;
+  width: auto;
+  height: 160px;
+}
+.asset-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.asset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
 }
 </style>
