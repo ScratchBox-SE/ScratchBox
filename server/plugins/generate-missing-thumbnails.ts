@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { db } from "../utils/drizzle";
 import * as schema from "../database/schema";
 
@@ -11,6 +12,9 @@ export default defineNitroPlugin(() => {
     let generated = 0;
     for (const project of projects) {
       if (project.fileType !== "sb3" || hasThumbnail(project.id)) continue;
+      if (!fs.existsSync(getFileLocally(`${project.id}.sb3`, "/projects"))) {
+        continue;
+      }
       if (await generateProjectThumbnail(project.id, project.fileType)) {
         generated++;
       }
