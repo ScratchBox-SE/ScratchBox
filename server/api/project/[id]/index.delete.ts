@@ -100,24 +100,3 @@ export default defineEventHandler(async (event) => {
     });
   }
 });
-
-  await deleteFile(`${projectId}.${project.fileType}`, "/projects");
-  await db.delete(schema.projectLikes).where(
-    eq(schema.projectLikes.projectId, projectId),
-  );
-  await db.delete(schema.projectTags).where(
-    eq(schema.projectTags.projectId, projectId),
-  );
-
-  await db.delete(schema.boxProjects).where(
-    eq(schema.boxProjects.projectId, projectId),
-  );
-
-  await db.delete(schema.projects).where(eq(schema.projects.id, projectId));
-
-  await deleteProjectAsset(projectId, "16x9");
-  await deleteProjectAsset(projectId, "1x1");
-  await clearGeneratedAssets(projectId);
-
-  await regenTex3DS();
-});
