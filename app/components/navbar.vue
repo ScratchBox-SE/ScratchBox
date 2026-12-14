@@ -23,6 +23,39 @@ const errorMessage = (e: unknown, fallback: string) =>
   (e as { data?: { statusMessage?: string } })?.data?.statusMessage ??
     fallback;
 
+const uploading = ref(false);
+const uploadProgress = ref(0);
+const uploadProcessing = ref(false);
+
+const uploadProject = (form: FormData) =>
+  new Promise<string>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload");
+    xhr.upload.onprogress = (e) => {
+      if (!e.lengthComputable) return;
+      uploadProgress.value = Math.round((e.loaded / e.total) * 100);
+    };
+    xhr.upload.onload = () => {
+      uploadProgress.value = 100;
+      uploadProcessing.value = true;
+    };
+    xhr.onload = () => {
+      let body: unknown;
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {
+        body = xhr.responseText;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(body as string);
+      } else {
+        reject({ data: body as { statusMessage?: string } });
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.send(form);
+  });
+
 const onUpload = async (e: Event) => {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
@@ -39,17 +72,17 @@ const onUpload = async (e: Event) => {
     if (!blockedWordError) {
       const form = new FormData();
       form.append("file", file, file.name);
-      await navigateTo(
-        `/project/${await $fetch("/api/upload", {
-          method: "POST",
-          body: form,
-        })}`,
-      );
+      uploadProgress.value = 0;
+      uploadProcessing.value = false;
+      uploading.value = true;
+      await navigateTo(`/project/${await uploadProject(form)}`);
       return;
     }
     alert(blockedWordError);
   } catch (err) {
     alert(errorMessage(err, "Failed to upload project"));
+  } finally {
+    uploading.value = false;
   }
 
   input.value = "";
@@ -262,6 +295,18 @@ onUnmounted(() => {
       </p>
       <button @click="createProject">Create</button>
     </Dialog>
+    <div class="upload-progress" v-if="uploading" role="progressbar"
+      :aria-valuenow="uploadProcessing ? undefined : uploadProgress"
+      aria-valuemin="0" aria-valuemax="100">
+      <span>{{ uploadProcessing ? "Processing..." : `Uploading... ${uploadProgress}%` }}</span>
+      <div class="upload-progress-track">
+        <div
+          class="upload-progress-bar"
+          :class="{ indeterminate: uploadProcessing }"
+          :style="{ width: uploadProgress + '%' }"
+        />
+      </div>
+    </div>
     <input
       type="file"
       hidden
@@ -273,6 +318,47 @@ onUnmounted(() => {
 </template>
 <style>
 /* FIXME: clean up the css as well */
+
+.upload-progress {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
+  width: 16rem;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--color-card-background);
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.25);
+
+  .upload-progress-track {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background: var(--color-secondary-background);
+  }
+
+  .upload-progress-bar {
+    height: 100%;
+    background: var(--color-primary);
+    transition: width 100ms linear;
+
+    &.indeterminate {
+      animation: upload-pulse 1s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes upload-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
 
 .create-error {
   padding: 0.5rem;
