@@ -3,6 +3,10 @@ const { currentTheme } = useTheme();
 
 const themeClass = computed(() => `theme-${currentTheme.value}`);
 
+const themeColor = computed(() =>
+  currentTheme.value === "dark" ? "#d19847" : "#f9aa37"
+);
+
 useHead({
   title: "ScratchBox",
   meta: [
@@ -11,7 +15,7 @@ useHead({
       content:
         "A project hosting/distribution platform for Scratch Everywhere!",
     },
-    { name: "theme-color", content: "#f9aa37" },
+    { name: "theme-color", content: themeColor },
     { property: "og:site_name", content: "ScratchBox" },
     { property: "og:title", content: "ScratchBox" },
     {
