@@ -65,8 +65,10 @@ export default defineEventHandler(async (event) => {
     });
   });
 
-  await stage("delete project file", () =>
-    deleteFile(`${projectId}.${project.fileType}`, "/projects"));
+  await stage(
+    "delete project file",
+    () => deleteFile(`${projectId}.${project.fileType}`, "/projects"),
+  );
   await stage("delete likes", () =>
     db.delete(schema.projectLikes).where(
       eq(schema.projectLikes.projectId, projectId),
@@ -75,12 +77,34 @@ export default defineEventHandler(async (event) => {
     db.delete(schema.projectTags).where(
       eq(schema.projectTags.projectId, projectId),
     ));
+  await stage(
+    "delete reports",
+    () =>
+      db.delete(schema.reports).where(eq(schema.reports.projectId, projectId)),
+  );
+  await stage("delete comments", () =>
+    db.delete(schema.projectComments).where(
+      eq(schema.projectComments.projectId, projectId),
+    ));
+  await stage("delete edit log", () =>
+    db.delete(schema.projectEditLog).where(
+      eq(schema.projectEditLog.projectId, projectId),
+    ));
+  await stage(
+    "delete package tasks",
+    () =>
+      db.delete(schema.packageTasks).where(
+        eq(schema.packageTasks.projectId, projectId),
+      ),
+  );
   await stage("delete box entries", () =>
     db.delete(schema.boxProjects).where(
       eq(schema.boxProjects.projectId, projectId),
     ));
-  await stage("delete project row", () =>
-    db.delete(schema.projects).where(eq(schema.projects.id, projectId)));
+  await stage(
+    "delete project row",
+    () => db.delete(schema.projects).where(eq(schema.projects.id, projectId)),
+  );
 
   await stage("delete 16x9 asset", () => deleteProjectAsset(projectId, "16x9"));
   await stage("delete 1x1 asset", () => deleteProjectAsset(projectId, "1x1"));
@@ -90,6 +114,10 @@ export default defineEventHandler(async (event) => {
   const dbStages = [
     "delete likes",
     "delete tags",
+    "delete reports",
+    "delete comments",
+    "delete edit log",
+    "delete package tasks",
     "delete box entries",
     "delete project row",
   ];
