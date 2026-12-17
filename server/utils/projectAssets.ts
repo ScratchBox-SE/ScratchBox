@@ -50,11 +50,39 @@ export const generatedAssetPath = (
   ratio: AssetRatio,
 ): string => getFileLocally(`${projectId}.${ratio}.png`, GENERATED_LOCATION);
 
+export const ASSET_WIDTHS = [64, 96, 128, 192, 256, 384] as const;
+
+export const parseAssetWidth = (value: unknown): number | undefined => {
+  if (value === undefined || value === "") return undefined;
+  const width = Number(value);
+  if (!Number.isInteger(width) || width < 1) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Width must be a positive whole number",
+    });
+  }
+  return ASSET_WIDTHS.find((allowed) => allowed >= width);
+};
+
+export const sizedAssetPath = (
+  projectId: string,
+  ratio: AssetRatio,
+  width: number,
+): string =>
+  getFileLocally(`${projectId}.${ratio}.w${width}.png`, GENERATED_LOCATION);
+
 export const clearGeneratedAssets = async (projectId: string) => {
   for (const ratio of Object.keys(ASSET_RATIOS) as AssetRatio[]) {
     await deleteFile(`${projectId}.${ratio}.png`, GENERATED_LOCATION).catch(
       () => {},
     );
+    for (const width of ASSET_WIDTHS) {
+      await deleteFile(
+        `${projectId}.${ratio}.w${width}.png`,
+        GENERATED_LOCATION,
+      )
+        .catch(() => {});
+    }
   }
 };
 
@@ -118,6 +146,36 @@ export const getGeneratedAsset = async (
   await storeBufferLocally(
     png,
     `${projectId}.${ratio}.png`,
+    GENERATED_LOCATION,
+  );
+  return cached;
+};
+
+export const getSizedAsset = async (
+  projectId: string,
+  ratio: AssetRatio,
+  width: number,
+): Promise<string | undefined> => {
+  let source = projectAssetPath(projectId, ratio);
+  if (!fs.existsSync(source)) {
+    const generated = await getGeneratedAsset(projectId, ratio);
+    if (!generated) return undefined;
+    source = generated;
+  }
+
+  const cached = sizedAssetPath(projectId, ratio, width);
+  if (
+    fs.existsSync(cached) &&
+    fs.statSync(cached).mtimeMs > fs.statSync(source).mtimeMs
+  ) {
+    return cached;
+  }
+
+  const png = await sharp(source).resize({ width, withoutEnlargement: true })
+    .png().toBuffer();
+  await storeBufferLocally(
+    png,
+    `${projectId}.${ratio}.w${width}.png`,
     GENERATED_LOCATION,
   );
   return cached;

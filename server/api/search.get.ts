@@ -39,13 +39,28 @@ export default defineEventHandler(async (event) => {
   );
 
   const rows = db
-    .all<{ id: string; name: string; description: string }>(
-      sql`SELECT p.id, p.name, p.description FROM ${schema.projects} AS p JOIN projects_fts AS pf ON p.id = pf.id WHERE pf.projects_fts MATCH ${matchQuery} AND p.private = false ${
+    .all<{
+      id: string;
+      name: string;
+      description: string;
+      user: string;
+      lastUpdated: number;
+      fileType: string;
+      likes: number;
+    }>(
+      sql`SELECT p.id, p.name, p.description, p.user, p.last_updated AS lastUpdated, p.file_type AS fileType, (SELECT COUNT(*) FROM project_likes WHERE project_likes.project_id = p.id) AS likes FROM ${schema.projects} AS p JOIN projects_fts AS pf ON p.id = pf.id WHERE pf.projects_fts MATCH ${matchQuery} AND p.private = false ${
         buildTagFilter(tags)
       } ${buildSortClause(query.sort)} LIMIT ${pageSize + 1} OFFSET ${
         (Number(query.p || "1") - 1) * pageSize
       };`,
     );
 
-  return paginate(event, rows, pageSize);
+  return paginate(
+    event,
+    rows.map((row) => ({
+      ...row,
+      lastUpdated: new Date(row.lastUpdated * 1000),
+    })),
+    pageSize,
+  );
 });

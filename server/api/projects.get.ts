@@ -34,6 +34,12 @@ export default defineEventHandler(async (event) => {
     name: schema.projects.name,
     description: schema.projects.description,
     id: schema.projects.id,
+    user: schema.projects.user,
+    lastUpdated: schema.projects.lastUpdated,
+    fileType: schema.projects.fileType,
+    likes: sql<
+      number
+    >`(select count(*) from ${schema.projectLikes} where ${schema.projectLikes.projectId} = ${schema.projects.id})`,
   };
 
   if (query.sort === "trending") {
@@ -52,7 +58,7 @@ export default defineEventHandler(async (event) => {
           b.score - a.score || b.r.createdAt.getTime() - a.r.createdAt.getTime()
         )
         .slice(offset, offset + pageSize + 1)
-        .map(({ r: { name, description, id } }) => ({ name, description, id })),
+        .map(({ r: { createdAt: _createdAt, ...row } }) => row),
       pageSize,
     );
   }
