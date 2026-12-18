@@ -84,7 +84,7 @@ const oauthLabels: Record<string, string> = {
 };
 const oauthIcons: Record<string, string> = {
   github: "simple-icons:github",
-  rotur: "ri:planet-line",
+  rotur: "custom:rotur",
 };
 </script>
 <template>

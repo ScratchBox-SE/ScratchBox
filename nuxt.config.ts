@@ -3,6 +3,9 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   modules: ["@nuxt/fonts", "@nuxt/icon", "@nuxt/image", "nuxt-file-storage"],
+  icon: {
+    customCollections: [{ prefix: "custom", dir: "./app/assets/icons" }],
+  },
   app: {
     head: {
       link: [{

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "./drizzle";
 import * as schema from "../database/schema";
 
@@ -12,15 +12,18 @@ export const getUserPicture = async (username: string) => {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.url;
 
-  const scratch = (await db.select().from(schema.authIdentities).innerJoin(
-    schema.users,
-    eq(schema.users.username, schema.authIdentities.user),
-  ).where(and(
-    eq(schema.users.usernameKey, key),
-    eq(schema.authIdentities.provider, "scratch"),
-  )))[0]?.auth_identities;
+  const identities = (await db.select().from(schema.authIdentities)
+    .innerJoin(
+      schema.users,
+      eq(schema.users.username, schema.authIdentities.user),
+    ).where(eq(schema.users.usernameKey, key))).map((r) => r.auth_identities);
+  const identity = (provider: string) =>
+    identities.find((i) => i.provider === provider);
 
   let url: string | null = null;
+  const scratch = identity("scratch");
+  const github = identity("github");
+  const rotur = identity("rotur");
   if (scratch) {
     try {
       const data = await $fetch<
@@ -34,6 +37,12 @@ export const getUserPicture = async (username: string) => {
     } catch {
       return null;
     }
+  } else if (github) {
+    url = `https://avatars.githubusercontent.com/u/${
+      encodeURIComponent(github.externalId)
+    }?s=90`;
+  } else if (rotur) {
+    url = `https://avatars.rotur.dev/${encodeURIComponent(rotur.externalId)}`;
   }
 
   cache.set(key, { url, at: Date.now() });
