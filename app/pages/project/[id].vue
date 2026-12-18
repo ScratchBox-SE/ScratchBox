@@ -1462,9 +1462,9 @@ body.project-page main {
 }
 
 /* FIXME: this needs to be a separate component */
-button,
-a.download,
-a.package {
+body.project-page button,
+body.project-page a.download,
+body.project-page a.package {
   background: var(--color-primary);
   border: none;
   font-size: 0.875rem;
