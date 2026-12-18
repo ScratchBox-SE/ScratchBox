@@ -550,7 +550,7 @@ section {
 }
 
 .toolkit-status-ready {
-  color: var(--color-primary) !important;
+  color: var(--color-link) !important;
 }
 
 .toolkit-status-failed {

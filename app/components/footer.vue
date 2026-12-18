@@ -110,7 +110,7 @@ footer {
       &:hover,
       &:hover span {
         opacity: 1;
-        color: var(--color-primary);
+        color: var(--color-link);
       }
     }
   }

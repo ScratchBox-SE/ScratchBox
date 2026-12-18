@@ -1077,7 +1077,7 @@ body.project-page main {
   & .reply-link {
     cursor: pointer;
     font-weight: bold;
-    color: var(--color-primary);
+    color: var(--color-link);
     text-decoration: none;
 
     &:hover {

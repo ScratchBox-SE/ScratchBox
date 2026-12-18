@@ -62,7 +62,7 @@ html {
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 
 main {
@@ -83,9 +83,10 @@ body.theme-light {
   --color-background: #eee;
   --color-secondary-background: #dfdfdf;
   --color-primary: #f9aa37;
+  --color-link: #8f5300;
   --color-primary-text: #fff;
-  --color-text: #000;
-  --color-blockquote: #d4d4d4;
+  --color-text: #333;
+  --color-blockquote: #c4c4c4;
   --color-error: #c33;
   --color-error-background: #fcc;
   --color-card-background: #fff;
@@ -95,6 +96,7 @@ body.theme-dark {
   --color-background: #111;
   --color-secondary-background: #222;
   --color-primary: #d19847;
+  --color-link: var(--color-primary);
   --color-primary-text: #fff;
   --color-text: #ccc;
   --color-blockquote: #333;
