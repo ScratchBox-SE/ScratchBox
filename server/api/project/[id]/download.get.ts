@@ -1,7 +1,7 @@
 import { db } from "../../../utils/drizzle";
 import * as schema from "../../../database/schema";
 import { eq } from "drizzle-orm";
-import { createReadStream } from "fs";
+import { createReadStream, statSync } from "fs";
 
 export default defineEventHandler(async (event) => {
   const projectId = getRouterParam(event, "id") as string;
@@ -37,6 +37,7 @@ export default defineEventHandler(async (event) => {
     );
 
     setHeader(event, "Access-Control-Allow-Origin", "*");
+    setHeader(event, "Content-Length", statSync(filePath).size);
 
     return sendStream(event, createReadStream(filePath));
   } catch {
